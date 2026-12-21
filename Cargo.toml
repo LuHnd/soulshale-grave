@@ -1,0 +1,28 @@
+[workspace]
+
+[package]
+name = "soulshale-grave"
+description = "Death gravestones: items stay in a lootable gravestone where you died."
+version = "0.3.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# SDK of the server version the plugin is built for; it runs on that and every later 1.x API.
+soulshale-plugin = { git = "https://github.com/hthoene/soulshale", tag = "v0.1.0-beta.34+mc26.4" }
+# Typed wrappers for the soulshale-ui services (pack, icons, HUD, FX, menus), from the
+# soulshale-ui release that carries SDK 0.4.0.
+soulshale-ui-sdk = { git = "https://github.com/LuHnd/soulshale-ui", tag = "v0.7.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# The server refuses plugins built with panic = "abort".
+panic = "unwind"

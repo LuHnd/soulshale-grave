@@ -1,0 +1,22 @@
+# soulshale-grave. Changes apply on restart.
+
+# Most gravestones a player can have at once. Dying again beyond this removes the oldest
+# gravestone (and whatever is left in it).
+max-graves-per-player = 3
+
+# Hours before a gravestone and its things disappear; 0 keeps them forever.
+expire-hours = 24
+
+# Show the waypoint line in the top-left HUD (needs soulshale-ui and its resource pack).
+hud = true
+
+# Keep the experience a dead player would drop in the gravestone and give it back when the
+# gravestone is emptied.
+store-experience = true
+
+# Anyone may open a gravestone and take what is inside. Set to false to let only its owner
+# open it.
+public = true
+
+# en or ru
+language = "en"

@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: rust:1.99
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup component add rustfmt && cargo fmt --check
+      - run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soul
+          path: dist/*.soul
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: soul
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum *.soul > SHA256SUMS
+          notes=$(cat <<'EOF'
+          Requires Soulshale 0.1.0-beta.34 or newer (built against soulshale-plugin v0.1.0-beta.34+mc26.4).
+
+          With [soulshale-ui](https://github.com/LuHnd/soulshale-ui) 0.6.0 or newer installed, the gravestone has its own model, the loot menu opens on click and the HUD shows the waypoint line; without it a click hands everything back at once.
+
+          Put the `.soul` file in `plugins/` and restart the server.
+          EOF
+          )
+          gh release create "$GITHUB_REF_NAME" --title "soulshale-grave $GITHUB_REF_NAME" \
+            --notes "$notes" *.soul SHA256SUMS
